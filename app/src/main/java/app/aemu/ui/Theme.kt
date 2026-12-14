@@ -118,6 +118,16 @@ fun AemuTheme(forceDark: Boolean? = null, content: @Composable () -> Unit) {
         onDispose { sp.unregisterOnSharedPreferenceChangeListener(l) }
     }
     rev.intValue
+    // AEmulator 1998 Edition: the 1998 look replaces the Material palette, shapes, type and motion
+    if (forceDark == null && app.aemu.AppPrefs.retro1998(ctx)) {
+        MaterialExpressiveTheme(
+            colorScheme = retroScheme(),
+            motionScheme = MotionScheme.standard(),
+            shapes = RetroShapes,
+            typography = RetroType,
+        ) { androidx.compose.runtime.CompositionLocalProvider(LocalRetro98 provides true, content = content) }
+        return
+    }
     val dark = forceDark ?: when (app.aemu.AppPrefs.theme(ctx)) {
         app.aemu.AppPrefs.THEME_LIGHT -> false
         app.aemu.AppPrefs.THEME_DARK -> true

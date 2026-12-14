@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,6 +76,9 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -309,10 +313,59 @@ fun Library(model: LibraryModel) {
         }
     }
 
+    // AEmulator 1998 Edition: a window title bar and menu bar on top, a teal desktop, a taskbar with a start menu below
+    val retro = LocalRetro98.current
+    var startMenu by remember { mutableStateOf(false) }
     Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        modifier = if (retro) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection),
+        containerColor = if (retro) Retro.Desktop else MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (retro) RetroTaskbar(
+                startLabel = stringResource(R.string.retro_start),
+                onStart = { startMenu = !startMenu },
+                startMenu = {
+                    DropdownMenu(expanded = startMenu, onDismissRequest = { startMenu = false }) {
+                        RetroTitleBar(stringResource(R.string.app_name), Modifier.width(240.dp))
+                        DropdownMenuItem(text = { Text(stringResource(R.string.add_firmware)) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                            onClick = { startMenu = false; pick.launch(arrayOf("*/*")) })
+                        if (newHome) DropdownMenuItem(text = { Text(stringResource(R.string.retro_menu_firmware)) }, leadingIcon = { Icon(Icons.Rounded.List, null) },
+                            onClick = { startMenu = false; library = true })
+                        else if (images.isNotEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.new_machine)) }, leadingIcon = { Icon(Icons.Rounded.List, null) },
+                            onClick = { startMenu = false; addMenu = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.catalog_title)) }, leadingIcon = { Icon(Icons.Rounded.List, null) },
+                            onClick = { startMenu = false; ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.folder_new)) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                            onClick = { startMenu = false; openNewFolder() })
+                        androidx.compose.material3.HorizontalDivider()
+                        DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
+                            onClick = { startMenu = false; ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.help)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
+                            onClick = { startMenu = false; help = true })
+                    }
+                },
+                middle = {
+                    // a running machine shows up on the taskbar, like an open window
+                    images.filter { it.id in activeVmIds }.take(3).forEach { img ->
+                        RetroButton(onClick = { VmActivity.start(ctx, img.id) }, modifier = Modifier.weight(1f, fill = false)) {
+                            Text(img.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, fontSize = 13.sp)
+                        }
+                    }
+                },
+            )
+        },
         topBar = {
-            LargeFlexibleTopAppBar(
+            if (retro) RetroAppHeader(
+                title = stringResource(R.string.app_name),
+                menu = {
+                    RetroMenuItem(stringResource(R.string.add_firmware)) { pick.launch(arrayOf("*/*")) }
+                    RetroMenuItem(stringResource(R.string.catalog_title)) { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) }
+                    RetroMenuItem(stringResource(R.string.help)) { help = true }
+                },
+                buttons = {
+                    RetroCaptionButton("?", stringResource(R.string.help)) { help = true }
+                    RetroCaptionButton("⚙", stringResource(R.string.settings)) { ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) }
+                },
+            ) else LargeFlexibleTopAppBar(
                 title = { SunsetTitle() },
                 actions = {
                     IconButton(onClick = { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) }) {
@@ -324,7 +377,8 @@ fun Library(model: LibraryModel) {
             )
         },
         floatingActionButton = {
-            if (newHome) HomeFab(expanded = addMenu, onToggle = { addMenu = it },
+            if (retro) Unit // the start menu on the taskbar holds these
+            else if (newHome) HomeFab(expanded = addMenu, onToggle = { addMenu = it },
                 onImport = { pick.launch(arrayOf("*/*")) },
                 onCatalog = { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },
                 onLibrary = { library = true }, onNewFolder = { openNewFolder() })
@@ -808,6 +862,25 @@ private fun StorageAccessCard() {
             },
         )
     }
+    val openAccess = {
+        runCatching {
+            ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                android.net.Uri.parse("package:${ctx.packageName}")))
+        }.onFailure { ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+        Unit
+    }
+    // AEmulator 1998 Edition: a little message-box window
+    if (LocalRetro98.current) {
+        RetroWindow(stringResource(R.string.storage_title), Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            buttons = { RetroCaptionButton("×", stringResource(R.string.phantom_ignore)) { confirmIgnore = true } }) {
+            Text(stringResource(R.string.storage_text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                RetroButton(onClick = { confirmIgnore = true }) { Text(stringResource(R.string.phantom_ignore)) }
+                RetroButton(onClick = openAccess) { Text(stringResource(R.string.allow)) }
+            }
+        }
+        return
+    }
     Card(modifier = Modifier.padding(bottom = 12.dp), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(20.dp)) {
             Text(stringResource(R.string.storage_title), style = MaterialTheme.typography.titleMedium)
@@ -829,6 +902,24 @@ private fun StorageAccessCard() {
 
 @Composable
 private fun EmptyState(onHelp: () -> Unit) {
+    // AEmulator 1998 Edition: a welcome window in the middle of the desktop
+    if (LocalRetro98.current) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            RetroWindow(stringResource(R.string.empty_title), Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.size(48.dp).bevel(raised = false).padding(3.dp).background(Retro.Desktop), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Android, null, Modifier.size(32.dp), tint = Retro.White)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.empty_text), style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.End) {
+                    RetroButton(onClick = onHelp) { Text(stringResource(R.string.empty_help)) }
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(112.dp)) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Android, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }

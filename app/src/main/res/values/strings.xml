@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- создано app/l10n/gen.py, правьте langs/*.py -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">AEmulator Plus</string>
+    <string name="app_name" translatable="false">AEmulator 1998 Edition</string>
     <string name="channel_vm">Running system</string>
     <string name="vm_running">%1$s is running</string>
     <string name="vm_running_hint">Tap to return to the system screen</string>
@@ -99,6 +99,10 @@
     <string name="as_appearance">Appearance</string>
     <string name="as_language">Language</string>
     <string name="as_lang_system">System default</string>
+    <string name="as_retro_1998">1998 look</string>
+    <string name="as_retro_1998_sub">Grey windows, title bars, a teal desktop and a taskbar. Turn off for the modern theme.</string>
+    <string name="retro_start">Start</string>
+    <string name="retro_menu_firmware">Firmware</string>
     <string name="as_theme">Theme</string>
     <string name="as_theme_system">System</string>
     <string name="as_theme_light">Light</string>
@@ -115,7 +119,7 @@
     <string name="as_orig_sub">Creator of the Desire HD and One M7 emulators this project grew from</string>
     <string name="as_github">Source code on GitHub</string>
     <string name="as_version">Version %1$s</string>
-    <string name="as_about">AEmulator Plus runs classic Android firmware on modern phones. Free and open source.</string>
+    <string name="as_about">AEmulator 1998 Edition is a fork of AEmulator Plus with a 1998 look. It runs classic Android firmware on modern phones. Free and open source.</string>
     <string name="vs_memory_mode">Memory management</string>
     <string name="vs_memory_light">Light</string>
     <string name="vs_memory_medium">Medium</string>

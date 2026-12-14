@@ -126,6 +126,10 @@ fun MachineCard(
     onMoveToFolder: (() -> Unit)? = null,
     active: Boolean = false,
 ) {
+    if (LocalRetro98.current) {
+        RetroMachineCard(img, baseName, modifier, onStart, onSettings, onRename, onNewMachine, onReset, onDelete, onMoveToFolder, active)
+        return
+    }
     val ctx = LocalContext.current
     val press = remember { MutableInteractionSource() }
     val pressed by press.collectIsPressedAsState()
@@ -430,6 +434,77 @@ fun LibrarySheet(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * AEmulator 1998 Edition: a machine as a little 1998 window - its name in the title bar, the vendor colours on a sunken
+ * "monitor", and Start / menu buttons along the bottom.
+ */
+@Composable
+private fun RetroMachineCard(
+    img: GuestImage,
+    baseName: String?,
+    modifier: Modifier,
+    onStart: () -> Unit,
+    onSettings: () -> Unit,
+    onRename: () -> Unit,
+    onNewMachine: () -> Unit,
+    onReset: () -> Unit,
+    onDelete: () -> Unit,
+    onMoveToFolder: (() -> Unit)?,
+    active: Boolean,
+) {
+    val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    RetroWindow(img.name, modifier, active = active, buttons = {
+        Box {
+            RetroCaptionButton("…", stringResource(R.string.menu)) { menu = true }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
+                    onClick = { menu = false; onSettings() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                    onClick = { menu = false; onRename() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.new_machine)) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                    onClick = { menu = false; onNewMachine() })
+                if (onMoveToFolder != null) DropdownMenuItem(text = { Text(stringResource(R.string.folder_move)) }, leadingIcon = { Icon(Icons.Rounded.FolderOpen, null) },
+                    onClick = { menu = false; onMoveToFolder() })
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text(stringResource(R.string.reset_data)) }, leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
+                    onClick = { menu = false; onReset() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                    onClick = { menu = false; onDelete() })
+            }
+        }
+    }) {
+        // the "monitor": vendor colours on a sunken screen
+        Box(
+            Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp).fillMaxWidth().aspectRatio(1.15f)
+                .bevel(raised = false).padding(3.dp).background(Brush.verticalGradient(skinColors(img))),
+        ) {
+            Text(img.skin, style = MaterialTheme.typography.labelMedium, color = Color.White,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopStart).padding(6.dp))
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(img.release.substringBefore(' ').take(5), style = MaterialTheme.typography.displaySmall, color = Color.White)
+                Text("API ${img.api}", style = MaterialTheme.typography.labelMedium, color = Color.White)
+            }
+            if (active) Text("●", color = Color(0xFF00FF00), modifier = Modifier.align(Alignment.TopEnd).padding(6.dp))
+        }
+        Text(
+            listOfNotNull(
+                img.settings.let { "${it.width}×${it.height}" },
+                Formatter.formatShortFileSize(ctx, img.sizeBytes),
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 2.dp, top = 6.dp),
+        )
+        if (baseName != null) Text(stringResource(R.string.container_of, baseName), style = MaterialTheme.typography.bodySmall,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 2.dp))
+        RetroButton(onClick = onStart, modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp)) {
+            Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(if (active) R.string.open_vm else R.string.start), maxLines = 1)
         }
     }
 }

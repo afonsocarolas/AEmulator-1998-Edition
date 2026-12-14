@@ -1,16 +1,29 @@
 <div align="center">
 
-<img src="docs/assets/logo.png" width="128" alt="AEmulator Plus logo"/>
+<img src="docs/assets/logo.png" width="128" alt="AEmulator 1998 Edition logo"/>
 
-# AEmulator Plus
+# AEmulator 1998 Edition
 
-**Emulate almost any Android firmware — HTC Sense, TouchWiz, MIUI, AOSP — on a modern phone.** A fork of [AEmulator](https://github.com/uxazu/AEmulator) with more features and fixes.
+**AEmulator Plus with a 1998 desktop look.** A fork of [AEmulator Plus](https://github.com/somerandomusernam2/AEmulator-Plus): the same emulator, dressed in grey bevelled windows, navy title bars, a teal desktop and a taskbar.
 
 **🇬🇧 English** · [🇷🇺 Русский](docs/i18n/README.ru.md) · [🇺🇦 Українська](docs/i18n/README.uk.md) · [🇩🇪 Deutsch](docs/i18n/README.de.md) · [🇫🇷 Français](docs/i18n/README.fr.md) · [🇪🇸 Español](docs/i18n/README.es.md) · [🇧🇷 Português](docs/i18n/README.pt-BR.md) · [🇮🇹 Italiano](docs/i18n/README.it.md) · [🇵🇱 Polski](docs/i18n/README.pl.md) · [🇹🇷 Türkçe](docs/i18n/README.tr.md) · [🇸🇦 العربية](docs/i18n/README.ar.md) · [🇮🇷 فارسی](docs/i18n/README.fa.md) · [🇮🇳 हिन्दी](docs/i18n/README.hi.md) · [🇮🇩 Indonesia](docs/i18n/README.id.md) · [🇻🇳 Tiếng Việt](docs/i18n/README.vi.md) · [🇨🇳 简体中文](docs/i18n/README.zh-CN.md) · [🇯🇵 日本語](docs/i18n/README.ja.md) · [🇰🇷 한국어](docs/i18n/README.ko.md)
 
 </div>
 
 ---
+
+## What's different in the 1998 Edition
+
+<img src="docs/assets/1998-home.png" width="300" alt="The 1998 Edition home screen: machines as little windows on a teal desktop, a title bar with a menu bar, and a taskbar with a Start button and a clock"/>
+
+- **1998 look, on by default**: grey bevelled windows, navy-to-blue title bars, square corners, plain system font and a teal desktop
+- **Machines as windows**: each firmware is a little window with its name in the title bar, a sunken "monitor" in the vendor's colours and a Start button; a running machine's title bar lights up blue
+- **Taskbar**: a Start button with the menu (add firmware, firmware library, ROM catalog, new folder, settings, help), running machines as taskbar buttons and a clock
+- **Menu bar** under the title bar, and window-style title bars on Settings
+- **Switch it off** any time: App settings › Appearance › 1998 look brings back the modern theme
+- Its own package (`app.aemu.plus1998`), so it installs next to AEmulator Plus; update checks look at this repository's releases
+
+The screenshot shows placeholder library entries.
 
 AEmulator Plus boots a real Android 1.0–17 system image straight from a firmware file you already have. It translates the old ARM code with a patched QEMU, emulates the kernel’s binder, draws with your phone’s GPU and plays sound through Android’s audio stack — everything runs inside a normal app. This project was made almost entirely with Claude Sonnet 5.5 (and the original emulator with Opus 5.5), with some parts made using Gemini 3.6 Flash, Gemini 4 Hydrogen and Gemini 4 Neon.
 
@@ -29,8 +42,8 @@ AEmulator Plus boots a real Android 1.0–17 system image straight from a firmwa
 
 ## Quick start
 
-1. Download the APK from [Releases](https://github.com/somerandomusernam2/AEmulator-Plus/releases) and install it.
-2. Open AEmulator Plus → **Add firmware** and pick the file. Import takes a few minutes.
+1. Download the APK from [Releases](https://github.com/afonsocarolas/AEmulator-1998-Edition/releases) and install it.
+2. Open AEmulator 1998 Edition → **Add firmware** and pick the file. Import takes a few minutes.
 3. Press **Start**. The first boot is slower: the system optimises its apps.
 4. Use the ⋮ menu for volume, power button and logs; the ⚙️ button opens app settings and language.
 
@@ -45,8 +58,8 @@ AEmulator Plus boots a real Android 1.0–17 system image straight from a firmwa
 The tested app release build uses JDK 21 and Android SDK 36. See [build/source instructions](docs/build-source.md), including native toolchain details and signing. 
 
 ```bash
-git clone https://github.com/somerandomusernam2/AEmulator-Plus.git
-cd AEmulator-Plus
+git clone https://github.com/afonsocarolas/AEmulator-1998-Edition.git
+cd AEmulator-1998-Edition
 ./gradlew copyReleaseApks
 ```
 
@@ -69,7 +82,8 @@ This is a modified fork of [uxazu/AEmulator](https://github.com/uxazu/AEmulator)
 
 ## Links
 
-- My fork: [somerandomusernam2/AEmulator-Plus](https://github.com/somerandomusernam2/AEmulator-Plus)
+- This fork: [afonsocarolas/AEmulator-1998-Edition](https://github.com/afonsocarolas/AEmulator-1998-Edition)
+- AEmulator Plus (what this is forked from): [somerandomusernam2/AEmulator-Plus](https://github.com/somerandomusernam2/AEmulator-Plus)
 - Upstream: [uxazu/AEmulator](https://github.com/uxazu/AEmulator)
 - AEmulator-Sunset (huge credits for many features): [drel4/AEmulator-Sunset](https://github.com/drel4/AEmulator-Sunset)
 - Author: [somerandomusername2](https://github.com/somerandomusernam2)

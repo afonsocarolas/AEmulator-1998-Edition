@@ -192,9 +192,13 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit) {
     val langName = AppPrefs.LANGUAGES.firstOrNull { it.first == langTag }?.second?.ifEmpty { null } ?: stringResource(R.string.as_lang_system)
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        // the collapsing bar is not there in the 1998 look: its scroll behaviour would swallow every scroll
+        modifier = if (LocalRetro98.current) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
+            // AEmulator 1998 Edition: a window title bar whose × closes Settings
+            if (LocalRetro98.current) RetroAppHeader(stringResource(R.string.settings), menu = null,
+                buttons = { RetroCaptionButton("×", stringResource(R.string.back), onBack) })
+            else LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
                 scrollBehavior = scroll,
@@ -257,6 +261,11 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit) {
                     // the navigation bar style is now part of the VM screen theme (Original, Sunset, 2.x-5.x eras, own themes)
                     VmThemeRow()
                     Row_(Icons.Rounded.Translate, stringResource(R.string.as_language), langName) { langDialog = true }
+                    // AEmulator 1998 Edition: the 1998 look on or off (off brings back the Material theme below)
+                    var retro by remember { mutableStateOf(AppPrefs.retro1998(ctx)) }
+                    Toggle(stringResource(R.string.as_retro_1998), stringResource(R.string.as_retro_1998_sub), retro) {
+                        retro = it; AppPrefs.setRetro1998(ctx, it); onRestyle()
+                    }
                     Text(stringResource(R.string.as_theme), style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
                     val options = listOf(R.string.as_theme_system, R.string.as_theme_light, R.string.as_theme_dark)

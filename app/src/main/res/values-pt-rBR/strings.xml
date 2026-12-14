@@ -958,4 +958,8 @@
     <string name="vs_selinux_permissive_sub">A política SELinux do próprio firmware é carregada e consultada, mas nada é negado; as violações só são registradas. Vale após a reinicialização completa da VM.</string>
     <string name="storage_ignore_title">Tem certeza de que quer ignorar?</string>
     <string name="storage_ignore_text">Isso pode causar problemas inesperados</string>
+    <string name="as_retro_1998">Visual de 1998</string>
+    <string name="as_retro_1998_sub">Janelas cinza, barras de título, área de trabalho verde-azulada e barra de tarefas. Desative para o tema moderno.</string>
+    <string name="retro_start">Iniciar</string>
+    <string name="retro_menu_firmware">Firmware</string>
 </resources>

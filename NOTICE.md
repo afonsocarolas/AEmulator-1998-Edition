@@ -1,3 +1,19 @@
+# AEmulator 1998 Edition modification notice
+
+**AEmulator 1998 Edition** is a modified fork of
+[somerandomusernam2/AEmulator-Plus](https://github.com/somerandomusernam2/AEmulator-Plus), derived from
+AEmulator Plus `0.0.0.3.21`. It remains licensed under the GNU General Public License, version 3; see
+[LICENSE](LICENSE).
+
+**Modification statement:** modifications by afonsocarolas are dated from 2026-12-14: a 1998 desktop look
+for the app (new file `app/src/main/java/app/aemu/ui/Retro98.kt`; changes to `Theme.kt`, `MainActivity.kt`,
+`Home.kt`, `AppSettingsActivity.kt`, `AppPrefs.kt`), the app name, the package name `app.aemu.plus1998`,
+the update source, strings and this README. Modified places carry an "AEmulator 1998 Edition" comment;
+the individual changes are recorded in this repository's Git history. No AEmulator Plus, Sunset or upstream
+authorship is claimed for these additions, and all earlier notices below are retained.
+
+Source code: <https://github.com/afonsocarolas/AEmulator-1998-Edition>
+
 # AEmulator Plus modification notice
 
 **AEmulator Plus** is a modified fork of

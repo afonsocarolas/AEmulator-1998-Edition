@@ -139,6 +139,10 @@ object AppPrefs {
     fun language(ctx: Context): String = sp(ctx).getString("lang", "") ?: ""
     fun setLanguage(ctx: Context, tag: String) = sp(ctx).edit().putString("lang", tag).apply()
 
+    /** AEmulator 1998 Edition: the 1998 desktop look (grey windows, title bars, taskbar). On by default. */
+    fun retro1998(ctx: Context): Boolean = sp(ctx).getBoolean("retro_1998", true)
+    fun setRetro1998(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("retro_1998", v).apply()
+
     fun theme(ctx: Context): Int = sp(ctx).getInt("theme", THEME_SYSTEM)
     fun setTheme(ctx: Context, v: Int) = sp(ctx).edit().putInt("theme", v).apply()
 
@@ -232,7 +236,8 @@ object AppPrefs {
      */
     fun wrap(base: Context): Context {
         val tag = language(base)
-        val night = when (theme(base)) {
+        // the 1998 look is always light: dark status bar icons over its grey title bar
+        val night = if (retro1998(base)) Configuration.UI_MODE_NIGHT_NO else when (theme(base)) {
             THEME_LIGHT -> Configuration.UI_MODE_NIGHT_NO
             THEME_DARK -> Configuration.UI_MODE_NIGHT_YES
             else -> -1
