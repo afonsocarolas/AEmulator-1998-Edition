@@ -962,4 +962,8 @@
     <string name="as_retro_1998_sub">Janelas cinzentas, barras de título, ambiente de trabalho verde-azulado e barra de tarefas. Desative para o tema moderno.</string>
     <string name="retro_start">Iniciar</string>
     <string name="retro_menu_firmware">Firmware</string>
+    <string name="calm">Calma</string>
+    <string name="calm_in">Inspira…</string>
+    <string name="calm_out">…e expira</string>
+    <string name="calm_hint">Sem pressa. Toca em qualquer lado para fechar.</string>
 </resources>

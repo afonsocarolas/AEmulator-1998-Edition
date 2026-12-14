@@ -316,6 +316,7 @@ fun Library(model: LibraryModel) {
     // AEmulator 1998 Edition: a window title bar and menu bar on top, a teal desktop, a taskbar with a start menu below
     val retro = LocalRetro98.current
     var startMenu by remember { mutableStateOf(false) }
+    var calm by remember { mutableStateOf(false) }
     Scaffold(
         modifier = if (retro) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = if (retro) Retro.Desktop else MaterialTheme.colorScheme.background,
@@ -341,6 +342,8 @@ fun Library(model: LibraryModel) {
                             onClick = { startMenu = false; ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.help)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
                             onClick = { startMenu = false; help = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.calm)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
+                            onClick = { startMenu = false; calm = true })
                     }
                 },
                 middle = {
@@ -614,6 +617,7 @@ fun Library(model: LibraryModel) {
             onNew = { openNewFolder(img.id); moveFor = null })
     }
     if (help) HelpDialog(onDismiss = { help = false })
+    if (calm) RetroCalm(onClose = { calm = false })
     if (!newHome && addMenu) AddSheet(images, onDismiss = { addMenu = false },
         onImport = { addMenu = false; pick.launch(arrayOf("*/*")) },
         onCatalog = { addMenu = false; ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },

@@ -103,6 +103,10 @@
     <string name="as_retro_1998_sub">Grey windows, title bars, a teal desktop and a taskbar. Turn off for the modern theme.</string>
     <string name="retro_start">Start</string>
     <string name="retro_menu_firmware">Firmware</string>
+    <string name="calm">Calm</string>
+    <string name="calm_in">Breathe in…</string>
+    <string name="calm_out">…and breathe out</string>
+    <string name="calm_hint">Take your time. Tap anywhere to close.</string>
     <string name="as_theme">Theme</string>
     <string name="as_theme_system">System</string>
     <string name="as_theme_light">Light</string>
