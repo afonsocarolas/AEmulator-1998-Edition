@@ -317,6 +317,7 @@ fun Library(model: LibraryModel) {
     val retro = LocalRetro98.current
     var startMenu by remember { mutableStateOf(false) }
     var calm by remember { mutableStateOf(false) }
+    var otters by remember { mutableStateOf(false) }
     Scaffold(
         modifier = if (retro) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = if (retro) Retro.Desktop else MaterialTheme.colorScheme.background,
@@ -344,6 +345,8 @@ fun Library(model: LibraryModel) {
                             onClick = { startMenu = false; help = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.calm)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
                             onClick = { startMenu = false; calm = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.otters)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
+                            onClick = { startMenu = false; otters = true })
                     }
                 },
                 middle = {
@@ -618,6 +621,7 @@ fun Library(model: LibraryModel) {
     }
     if (help) HelpDialog(onDismiss = { help = false })
     if (calm) RetroCalm(onClose = { calm = false })
+    if (otters) RetroOtters(onClose = { otters = false })
     if (!newHome && addMenu) AddSheet(images, onDismiss = { addMenu = false },
         onImport = { addMenu = false; pick.launch(arrayOf("*/*")) },
         onCatalog = { addMenu = false; ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },

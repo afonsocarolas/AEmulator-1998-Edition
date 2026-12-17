@@ -968,4 +968,7 @@
     <string name="calm_hint">Sem pressa. Toque em qualquer lugar para fechar.</string>
     <string name="otter">Lontra</string>
     <string name="otter_tap">Dizer oi</string>
+    <string name="otters">Lontras</string>
+    <string name="otters_hint">Toque no céu para colocar uma estrela.</string>
+    <string name="otters_about">Duas lontras dormindo na água, de patas dadas, sob as estrelas</string>
 </resources>

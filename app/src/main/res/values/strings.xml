@@ -109,6 +109,9 @@
     <string name="calm_hint">Take your time. Tap anywhere to close.</string>
     <string name="otter">Otter</string>
     <string name="otter_tap">Say hello</string>
+    <string name="otters">Otters</string>
+    <string name="otters_hint">Tap the sky to add a star.</string>
+    <string name="otters_about">Two otters asleep on the water, holding paws under the stars</string>
     <string name="as_theme">Theme</string>
     <string name="as_theme_system">System</string>
     <string name="as_theme_light">Light</string>
