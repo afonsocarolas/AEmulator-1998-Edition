@@ -257,6 +257,7 @@ fun RetroTaskbar(startLabel: String, onStart: () -> Unit, startMenu: @Composable
                 startMenu()
             }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { middle() }
+            RetroOtter()
             Box(Modifier.bevel(raised = false).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Text(clock, color = Retro.Dark, fontSize = 13.sp)
             }

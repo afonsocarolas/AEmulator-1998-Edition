@@ -966,4 +966,6 @@
     <string name="calm_in">Inspira…</string>
     <string name="calm_out">…e expira</string>
     <string name="calm_hint">Sem pressa. Toca em qualquer lado para fechar.</string>
+    <string name="otter">Lontra</string>
+    <string name="otter_tap">Dizer olá</string>
 </resources>
