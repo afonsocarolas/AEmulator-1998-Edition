@@ -73,7 +73,27 @@ private val AsleepZ = Blink.with(
     4 to "..DBBBBBBBBBBD.NNN.",
 )
 
+/** 2026-12-18: on a VR headset (a Meta Quest) the otter wears one too. Its lenses glow while he is awake and go dark when he
+ *  blinks or naps. Only the head columns are swapped, so the "z" of [AsleepZ] stays. */
+private val Headset = listOf(
+    2 to "..DBDDDDDDDDBD",
+    3 to "..SGGGGGGGGGGS",
+    4 to "..SGLLGGGGLLGS",
+    5 to "..DBDDDDDDDDBD",
+)
+
+private fun List<String>.inHeadset(lit: Boolean): List<String> = toMutableList().also { out ->
+    Headset.forEach { (i, head) -> out[i] = (if (lit) head else head.replace('L', 'K')) + out[i].substring(head.length) }
+}
+
+/** True on a Meta Quest (Horizon OS calls itself "Oculus"). */
+private val onVrHeadset: Boolean =
+    android.os.Build.MANUFACTURER.equals("Oculus", ignoreCase = true) || android.os.Build.MANUFACTURER.equals("Meta", ignoreCase = true)
+
 private fun colorOf(c: Char): Color? = when (c) {
+    'G' -> Color(0xFFF4F4F4)   // headset
+    'S' -> Color(0xFF3A3A3A)   // headset strap
+    'L' -> Retro.Desktop       // glowing lenses
     'D' -> Color(0xFF4A2E1A)   // outline
     'B' -> Color(0xFF8B5A34)   // fur
     'C' -> Color(0xFFEBD3AC)   // face and belly
@@ -112,7 +132,7 @@ fun RetroOtter() {
             OtterPose.Blink, OtterPose.Asleep -> Blink
             OtterPose.Rock -> Rock
             OtterPose.AsleepZ -> AsleepZ
-        }
+        }.let { if (onVrHeadset) it.inHeadset(lit = pose == OtterPose.Awake || pose == OtterPose.Rock) else it }
         // whole-pixel squares, so no gaps show between them
         val cell = floor(minOf(size.width / COLS, size.height / ROWS)).coerceAtLeast(1f)
         val left = floor((size.width - cell * COLS) / 2)
