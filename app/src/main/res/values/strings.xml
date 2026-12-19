@@ -128,6 +128,7 @@
     <string name="as_orig_sub">Creator of the Desire HD and One M7 emulators this project grew from</string>
     <string name="as_github">Source code on GitHub</string>
     <string name="as_version">Version %1$s</string>
+    <string name="as_icon_credit">Icon by Chris</string>
     <string name="as_about">AEmulator 1998 Edition is a fork of AEmulator Plus with a 1998 look. It runs classic Android firmware on modern phones. Free and open source.</string>
     <string name="vs_memory_mode">Memory management</string>
     <string name="vs_memory_light">Light</string>

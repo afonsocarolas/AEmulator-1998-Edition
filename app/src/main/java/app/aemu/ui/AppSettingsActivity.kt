@@ -404,6 +404,9 @@ private fun AboutCard() {
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.as_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                // Added for AEmulator 1998 Edition (2026-12-18): the app icon (and the logo above) was drawn by Chris
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.as_icon_credit), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }

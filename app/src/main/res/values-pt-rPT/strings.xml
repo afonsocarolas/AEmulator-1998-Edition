@@ -972,5 +972,6 @@
     <string name="otter_tap">Dizer olá</string>
     <string name="otters">Lontras</string>
     <string name="otters_hint">Toca no céu para pôr uma estrela.</string>
+    <string name="as_icon_credit">Ícone por Chris</string>
     <string name="otters_about">Duas lontras a dormir na água, de patas dadas, debaixo das estrelas</string>
 </resources>
