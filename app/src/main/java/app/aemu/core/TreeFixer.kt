@@ -2328,6 +2328,48 @@ class TreeFixer(
         useSoftwareKeymasterOnPure32()
         runCatching { useEngineVndk27ForStockPie() }.onFailure { log("vndk: engine VNDK 27 libraries not added: ${it.message}") }
         installRadioHal()
+        dropFragmentHalsDeclaredInMonolithic()
+    }
+
+    /**
+     * Added for AEmulator 1998 Edition (2026-12-18). Android 10+ reads the monolithic device manifest AND the fragment directory,
+     * and one HAL (same name, same major version) declared in both makes libvintf refuse the whole device manifest. Oculus Quest 2
+     * firmware: the engine's manifest declares android.hardware.health@2.0 and the board's fragment
+     * android.hardware.health@2.0-service.hollywood.xml declares it again ("Cannot add manifest fragment ...: HAL
+     * \"android.hardware.health\" has a conflict"); hwservicemanager then knew no HAL at all and SurfaceFlinger aborted with
+     * "failed to get hwcomposer service" although composer@2.1 is in the monolithic manifest. The monolithic declaration (the
+     * engine's) stays; the board fragment's copy of the same HAL goes, after a backup. Runs last, on every start.
+     */
+    private fun dropFragmentHalsDeclaredInMonolithic() {
+        if (!kernel.treble || img.api < 29) return
+        val verRe = Regex("<version>\\s*(\\d+)\\.")
+        fun keys(block: String): Set<String> {
+            val n = manifestHalName.find(block)?.groupValues?.get(1) ?: return emptySet()
+            val fmt = manifestHalFormat.find(block)?.groupValues?.get(1) ?: "hidl"
+            return verRe.findAll(block).map { "$fmt:$n@${it.groupValues[1]}" }.toSet().ifEmpty { setOf("$fmt:$n") }
+        }
+        val mono = listOf("vendor/etc/vintf/manifest.xml", "system/vendor/etc/vintf/manifest.xml").map { File(root, it) }
+            .firstOrNull { it.isFile } ?: return
+        val declared = runCatching { manifestHalBlock.findAll(mono.readText()).flatMap { keys(it.value) }.toSet() }.getOrDefault(emptySet())
+        if (declared.isEmpty()) return
+        val origDir = File(root, "system/.aemu-vintf-orig")
+        val seen = HashSet<String>()
+        for (dir in listOf("vendor/etc/vintf/manifest", "system/vendor/etc/vintf/manifest")) {
+            File(root, dir).listFiles()?.forEach { f ->
+                if (!f.isFile || !f.name.endsWith(".xml") || f.name.startsWith("aemu")) return@forEach
+                if (!seen.add(runCatching { f.canonicalPath }.getOrDefault(f.path))) return@forEach
+                runCatching {
+                    val removed = ArrayList<String>()
+                    val out = manifestHalBlock.replace(f.readText()) { m ->
+                        if (keys(m.value).any { it in declared }) { removed += manifestHalName.find(m.value)?.groupValues?.get(1) ?: "?"; "" } else m.value
+                    }
+                    if (removed.isEmpty()) return@runCatching
+                    backupOnce(f, File(origDir, f.relativeTo(root).path.replace('/', '#')))
+                    f.setWritable(true); f.writeText(out); f.setReadable(true, false)
+                    log("${f.relativeTo(root).path}: ${removed.joinToString()} already in ${mono.relativeTo(root).path}, the fragment's copy dropped (a VINTF conflict would void the device manifest)")
+                }.onFailure { log("${f.name}: duplicate declarations not checked: ${it.message}") }
+            }
+        }
     }
 
     private val RADIO_HAL_ASSET = "engines/radio-hal/vendor#bin#hw#android.hardware.radio@1.0-service.aemu"
@@ -9437,6 +9479,49 @@ class TreeFixer(
     /** /proc/cpuinfo of the guest: it ends with the Hardware / Revision / Serial lines that Tango's Settings looks for. */
     private val GUEST_CPUINFO: String get() = soc.cpuinfo
 
+    /** Added for AEmulator 1998 Edition (2026-12-18): the firmware's runtime has Debug.getZoneWatermarks (Oculus Quest), see procNetNodes. */
+    private fun needsZoneinfo(): Boolean = listOf("system/lib64/libandroid_runtime.so", "system/lib/libandroid_runtime.so").any { rel ->
+        runCatching { File(root, rel).takeIf { it.isFile }?.readBytes()?.let { containsAscii(it, "getZoneWatermarks") } }.getOrNull() == true
+    }
+
+    private fun containsAscii(hay: ByteArray, needle: String): Boolean {
+        val n = needle.toByteArray(Charsets.US_ASCII)
+        outer@ for (i in 0..hay.size - n.size) {
+            for (j in n.indices) if (hay[i + j] != n[j]) continue@outer
+            return true
+        }
+        return false
+    }
+
+    /** One node with two zones, laid out as a 5.10 kernel writes it (Meta Quest 3S); 8 GB, plenty free. */
+    private val GUEST_ZONEINFO = """
+        |Node 0, zone      DMA
+        |  per-node stats
+        |  pages free     45602
+        |        min      2701
+        |        low      9516
+        |        high     9980
+        |        spanned  524288
+        |        present  505856
+        |        managed  464257
+        |        cma      0
+        |        protection: (0, 0, 5943, 5943)
+        |  node_unreclaimable:  0
+        |  start_pfn:           524288
+        |Node 0, zone   Normal
+        |  pages free     800000
+        |        min      8285
+        |        low      30621
+        |        high     32142
+        |        spanned  1572864
+        |        present  1559808
+        |        managed  1521545
+        |        cma      0
+        |        protection: (0, 0, 0, 0)
+        |  node_unreclaimable:  0
+        |  start_pfn:           1048576
+        |""".trimMargin()
+
     /**
      * Added for AEmulator Plus (2026-11-19). The disk the VM reports (VM settings > Storage): block device size and the eMMC / UFS
      * identity files. What an earlier choice made is cleared first; nothing is written for "default".
@@ -9518,6 +9603,11 @@ class TreeFixer(
             // a missing file made fopen return NULL and netd crashed in feof(NULL) on every start
             "proc/cpuinfo" to GUEST_CPUINFO,
         )
+        // Added for AEmulator 1998 Edition (2026-12-18): Oculus Quest firmware (Android 10, "hollywood") reads /proc/zoneinfo in
+        // ActivityManagerService's constructor (MemInfoReader -> Debug.getZoneWatermarks -> SysMemInfo::ReadZoneWatermarks). An
+        // app may not read the phone's own file (EACCES), so system_server died with "SysMemInfo read failed" and zygote with it.
+        // Only a firmware whose runtime asks for the watermarks gets the file: lmkd of other releases keeps seeing what it saw.
+        if (needsZoneinfo()) nodes["proc/zoneinfo"] = GUEST_ZONEINFO
         // nodes the guest writes to as well as reads
         val writable = setOf("proc/versioncheck")
         // directories the guest (a faked, non-owner uid) must be able to traverse: 0755

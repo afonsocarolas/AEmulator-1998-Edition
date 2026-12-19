@@ -249,7 +249,34 @@ static size_t stride_of(struct hwc *d, const struct contents *c) {
     return sizeof(struct layer);
 }
 
+/* Added for AEmulator 1998 Edition (2026-12-18): HWC 1.3 virtual display (contents index 2). Oculus Quest 2 firmware's SurfaceFlinger
+ * asks for one at start, right after powering display 0 ("allocateVirtualDisplay: No remaining virtual displays", then
+ * "Assertion failed: !displayId.has_value()": SurfaceFlinger aborted on every start, black screen). With every layer left to
+ * SurfaceFlinger, HWC 1.3 says the framebuffer target IS the output buffer: GLES draws into it and nothing is done here but
+ * the fences. AOSP SurfaceFlinger uses HWC virtual displays only with debug.sf.enable_hwc_vds=1, so other firmwares do not change. */
+static struct contents *virtual_contents(size_t nd, struct contents **cs) { return nd > 2 && cs ? cs[2] : 0; }
+static void prepare_virtual(struct hwc *d, struct contents *c) {
+    size_t s = stride_of(d, c);
+    for (size_t i = 0; i < c->n; i++) {
+        struct layer *l = layer_at(c, i, s);
+        if (l->type != L_TARGET) l->type = L_FRAMEBUFFER;
+    }
+}
+static void set_virtual(struct hwc *d, struct contents *c) {
+    size_t s = stride_of(d, c);
+    for (size_t i = 0; i < c->n; i++) {
+        struct layer *l = layer_at(c, i, s);
+        if (l->acquire_fence >= 0) { close(l->acquire_fence); l->acquire_fence = -1; }
+        l->release_fence = -1;
+    }
+    int *out_fence = (int *)&c->sur;        /* union { dpy, sur } / { outbuf, outbufAcquireFenceFd } */
+    if (*out_fence >= 0) { close(*out_fence); *out_fence = -1; }
+    c->retire_fence = -1;
+}
+
 static int hwc_prepare(struct hwc *d, size_t nd, struct contents **cs) {
+    struct contents *v = virtual_contents(nd, cs);
+    if (v) prepare_virtual(d, v);
     struct contents *c = nd && cs ? cs[0] : 0;
     if (!c) return 0;
     size_t s = stride_of(d, c);
@@ -368,6 +395,8 @@ static int load_target(struct hwc *d, const void *handle) {
 }
 
 static int hwc_set(struct hwc *d, size_t nd, struct contents **cs) {
+    struct contents *v = virtual_contents(nd, cs);
+    if (v) set_virtual(d, v);
     struct contents *c = nd && cs ? cs[0] : 0;
     if (!c) return 0;
     const struct layer *target = 0;
@@ -413,7 +442,7 @@ static int hwc_query(struct hwc *d, int what, int *value) {
     switch (what) {
     case 0: *value = 0; return 0;                   /* no background layer */
     case 1: *value = (int)g_report_ns; return 0;
-    case 2: *value = 1; return 0;                   /* the primary display only */
+    case 2: *value = 1 | 4; return 0;               /* the primary display, and a virtual one (HWC 1.3, see set_virtual) */
     }
     return -22;
 }
@@ -473,7 +502,7 @@ static int hwc_open(const struct hw_module *m, const char *id, struct hw_device 
     if (!up) {
         struct hwc *d = &dev;
         d->common.tag = 0x48574454;                 /* HARDWARE_DEVICE_TAG */
-        d->common.version = 0x01020001;             /* HWC 1.2 */
+        d->common.version = 0x01030001;             /* HWC 1.3 (1998 Edition: for the virtual display; it was 1.2) */
         d->common.module = (struct hw_module *)m;
         d->common.close = hwc_close;
         d->prepare = hwc_prepare; d->set = hwc_set; d->event_control = hwc_event_control; d->blank = hwc_blank;

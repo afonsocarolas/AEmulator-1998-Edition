@@ -2717,6 +2717,7 @@ static int load_elf(const char *host, struct image *im) {
     u64 base = (u64)S6(NR_mmap, eh.type == 3 ? 0 : lo, hi - lo, 0, 0x22 | (eh.type == 3 ? 0 : 0x10), -1, 0);
     if (base >= (u64)-4095) { S1(NR_close, fd); return -ENOMEM; }
     u64 bias = base - lo;
+    u64 mapped = 0;    // end of the last page an earlier segment mapped
     for (int i = 0; i < eh.phnum; i++) {
         if (ph[i].type != 1) continue;
         int prot = ((ph[i].flags & 4) ? 1 : 0) | ((ph[i].flags & 2) ? 2 : 0) | ((ph[i].flags & 1) ? 4 : 0);
@@ -2726,9 +2727,16 @@ static int load_elf(const char *host, struct image *im) {
             if (r >= (u64)-4095) { S1(NR_close, fd); return (int)r; }
         }
         if (ph[i].memsz > ph[i].filesz) {
-            if ((prot & 2) && UP(fe) > fe) memset((void *)fe, 0, UP(fe) - fe);
-            if (me > UP(fe)) S6(NR_mmap, UP(fe), me - UP(fe), prot, 0x32, -1, 0);
+            // Added for AEmulator 1998 Edition (2026-12-18): a segment with no file part at all (only .bss, p_filesz 0: Oculus Quest 2
+            // hwservicemanager, surfaceflinger, app_process64 and many vendor HALs) starts on a page nothing mapped yet, still
+            // PROT_NONE from the reservation above. Zeroing its first page then faulted in the runner itself, before any handler was
+            // set: "exited, code 139" with no crash report. Such a page is now mapped as zeroed memory from its start.
+            u64 zs = UP(fe);
+            if (!ph[i].filesz && DN(fe) >= mapped) zs = DN(fe);
+            else if ((prot & 2) && UP(fe) > fe) memset((void *)fe, 0, UP(fe) - fe);
+            if (me > zs) S6(NR_mmap, zs, me - zs, prot, 0x32, -1, 0);
         }
+        if (UP(me) > mapped) mapped = UP(me);
         if (ph[i].offset <= eh.phoff && eh.phoff < ph[i].offset + ph[i].filesz) im->phdr = ph[i].vaddr + (eh.phoff - ph[i].offset) + bias;
     }
     S1(NR_close, fd);
