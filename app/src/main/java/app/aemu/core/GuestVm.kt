@@ -380,6 +380,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             }
         }
     }
+    /** Added for 1998 Edition (2026-12-21): size/density of the second screen (Android's overlay display format). */
+    private val SECOND_SCREEN = "720x480/213"
     /** Android Desktop Mode emulation on guests running Android 16 QPR3 (SDK 36.1) or newer. */
     val desktopModeSupported get() = !recoveryMode && !nativeUi && DesktopMode.isSupported(img, paths.root)
     /** The ⋮ menu offers Android desktop mode toggle when enabled in VM settings on SDK 36.1+ guests. */
@@ -4655,6 +4657,13 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             guestShell(DesktopMode.guestCommand(true), 15_000)
             log("desktop_mode: applied initial Android desktop mode after boot")
         }.onFailure { log("desktop_mode: post-boot activation failed: ${it.message}") }
+        // Added for 1998 Edition (2026-12-21): the second screen; clears only the value it set itself
+        if (img.api >= 17 && !recoveryMode && !nativeUi) runCatching {
+            val v = SECOND_SCREEN
+            guestShell(if (settings.secondScreen) "settings put global overlay_display_devices '$v'"
+                else "[ \"$(settings get global overlay_display_devices)\" = '$v' ] && settings delete global overlay_display_devices; true", 15_000)
+            if (settings.secondScreen) log("second screen: on ($v)")
+        }.onFailure { log("second screen: guest command failed: ${it.message}") }
         runCatching {
             ImageStore.update(ctx, img.id) { it.copy(lastBootMs = bootDoneAt - bootAt, bootCount = it.bootCount + 1) }
         }.onFailure { log("boot statistics: could not save: ${it.message}") }

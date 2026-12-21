@@ -278,6 +278,9 @@ open class VmActivity : ComponentActivity() {
     @Volatile private var splashWatching = false
     // VNC server of the running guest (menu: Start/Stop VNC server)
     private var vnc: app.aemu.core.VncServer? = null
+    /** Added for 1998 Edition (2026-12-21): Play in browser. */
+    private var webPlay: app.aemu.core.WebPlayServer? = null
+    private var webPlayOn by mutableStateOf(false)
     private var vncOn by mutableStateOf(false)
     // screen recording of the running guest (menu: Record screen / Stop recording)
     private var recorder: app.aemu.core.ScreenRecorder? = null
@@ -1011,6 +1014,7 @@ open class VmActivity : ComponentActivity() {
         vmRoot = null
         heldNavKeys.releaseAll()
         vnc?.stop(); vnc = null; vncOn = false
+        webPlay?.stop(); webPlay = null; webPlayOn = false
         recorder?.let { r -> recorder = null; recOn = false; thread { r.stop() } }
         splashWatching = false
         if (::guest.isInitialized) guest.stop()
@@ -1133,7 +1137,7 @@ open class VmActivity : ComponentActivity() {
         }
     }
 
-    private enum class Dlg { NONE, NFC, GPS, SMS, CALL, WEA, BATTERY, FINGERPRINT, ADB, SHELL, ACTIVITIES, DEVICE, THERMAL, NETDEBUG, INSTALL_APP, BLUETOOTH, CAMERA, FAIL_SIM, CAST, RADIO, VR_HEADSET, SAMSUNG_DEX }
+    private enum class Dlg { NONE, NFC, GPS, SMS, CALL, WEA, BATTERY, FINGERPRINT, ADB, SHELL, ACTIVITIES, DEVICE, THERMAL, NETDEBUG, INSTALL_APP, BLUETOOTH, CAMERA, FAIL_SIM, CAST, RADIO, VR_HEADSET, SAMSUNG_DEX, WEB_PLAY }
 
     // position of the floating menu button; only lasts until the emulator is started again (see resetMenuOffset)
     private var menuOffset by mutableStateOf(Offset.Zero)
@@ -1990,6 +1994,56 @@ open class VmActivity : ComponentActivity() {
             confirmButton = { Button(onClick = onDone) { Text(stringResource(R.string.close)) } })
     }
 
+    /** Added for 1998 Edition (2026-12-21): Play in browser on/off, and the link to open on another device. Each session gets a new key. */
+    private fun startWebPlay(): Boolean {
+        if (webPlay != null) return true
+        val w = guest.displayW
+        val h = guest.displayH
+        if (w <= 0 || h <= 0) return false
+        val key = app.aemu.core.WebPlayServer.newKey()
+        for (p in app.aemu.core.WebPlayServer.DEFAULT_PORT until app.aemu.core.WebPlayServer.DEFAULT_PORT + 10) {
+            val s = app.aemu.core.WebPlayServer(p, key, w, h, vm.img.name, { px -> grabFrame(px) }, vm.input, vm::log)
+            if (s.start()) { webPlay = s; webPlayOn = true; return true }
+        }
+        return false
+    }
+
+    @Composable
+    private fun WebPlayDialog(onDone: () -> Unit) {
+        var failed by remember { mutableStateOf(false) }
+        AlertDialog(onDismissRequest = onDone,
+            title = {
+                VmDialogWindowConfig()
+                Text(stringResource(R.string.m_webplay))
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.m_webplay_enable), Modifier.weight(1f))
+                        Switch(webPlayOn, { v ->
+                            if (v) failed = !startWebPlay()
+                            else { webPlay?.stop(); webPlay = null; webPlayOn = false }
+                        })
+                    }
+                    val s = webPlay
+                    if (webPlayOn && s != null) {
+                        Text(stringResource(R.string.m_webplay_open), style = MaterialTheme.typography.bodyMedium)
+                        val ips = app.aemu.core.AdbServer.addresses()
+                        androidx.compose.foundation.text.selection.SelectionContainer {
+                            Column {
+                                for (ip in ips.ifEmpty { listOf("127.0.0.1") })
+                                    Text("http://$ip:${s.port}/${s.key}/", style = MaterialTheme.typography.titleMedium,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                            }
+                        }
+                    }
+                    if (failed) Text(stringResource(R.string.m_failed), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.m_webplay_hint), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { Button(onClick = onDone) { Text(stringResource(R.string.close)) } })
+    }
+
     @Composable
     private fun ShellDialog(onDone: () -> Unit) {
         var input by remember { mutableStateOf("") }
@@ -2698,6 +2752,9 @@ open class VmActivity : ComponentActivity() {
                     DropdownMenuItem(text = { Text(stringResource(if (vncOn) R.string.m_vnc_stop else R.string.m_vnc)) },
                         leadingIcon = { Icon(Icons.Rounded.Cast, null) },
                         enabled = running || vncOn, onClick = { menu = false; toggleVnc() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.m_webplay)) },
+                        leadingIcon = { Icon(Icons.Rounded.Cast, null) },
+                        enabled = running || webPlayOn, onClick = { menu = false; dialog = Dlg.WEB_PLAY })
                     DropdownMenuItem(text = { Text(stringResource(if (recOn) R.string.m_record_stop else R.string.m_record)) },
                         leadingIcon = { Icon(Icons.Rounded.Videocam, null) },
                         enabled = canCapture || recOn, onClick = { menu = false; toggleRecording() })
@@ -2743,6 +2800,7 @@ open class VmActivity : ComponentActivity() {
                 }
                 Dlg.CAMERA -> CameraManagerDialog(vm, { askCamera.launch(android.Manifest.permission.CAMERA) }) { dialog = Dlg.NONE }
                 Dlg.ADB -> AdbDialog { dialog = Dlg.NONE }
+                Dlg.WEB_PLAY -> WebPlayDialog { dialog = Dlg.NONE }
                 Dlg.SHELL -> ShellDialog { dialog = Dlg.NONE }
                 Dlg.ACTIVITIES -> ActivityLauncherDialog(vm) { dialog = Dlg.NONE }
                 Dlg.DEVICE -> DeviceDialog { dialog = Dlg.NONE }

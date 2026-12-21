@@ -121,6 +121,8 @@ data class VmSettings(
     val desktopModeEmulation: Boolean = false,
     /** Whether emulated Android desktop mode is currently active (toggled from the ⋮ menu). */
     val desktopModeEnabled: Boolean = false,
+    /** Added for 1998 Edition (2026-12-21): a second screen, shown by the guest as an overlay window (Android 4.2+ overlay display). */
+    val secondScreen: Boolean = false,
     val bluetoothEmulated: Boolean = false,
     /** Added for AEmulator Plus (2026-12-05): emulated NFC. On = the guest has an NFC adapter and the VM menu gets the NFC manager; applies at the next full VM boot. */
     val nfc: Boolean = false,
@@ -325,6 +327,7 @@ data class VmSettings(
         .put("vrHeadset", vrHeadset).put("vrHeadsetType", vrHeadsetType)
         .put("dexEmulation", dexEmulation).put("dexConnected", dexConnected).put("dexConnectionType", dexConnectionType)
         .put("desktopModeEmulation", desktopModeEmulation).put("desktopModeEnabled", desktopModeEnabled)
+        .put("secondScreen", secondScreen)
         .put("mouse", mouse).put("keyboard", keyboard).put("keypad", keypad).put("spen", spen).put("xperiaPlay", xperiaPlay).put("gamepad", gamepad)
         .put("keepScreenOn", keepScreenOn).put("showLed", showLed).put("native32", native32).put("translate32", translate32).put("mtMode", mtMode).put("legacyEngine", legacyEngine)
         .put("vibration", vibration)
@@ -610,6 +613,7 @@ data class VmSettings(
                 dexConnectionType = DexConnectionType.byId(o.optString("dexConnectionType", d.dexConnectionType)).id,
                 desktopModeEmulation = o.optBoolean("desktopModeEmulation", d.desktopModeEmulation),
                 desktopModeEnabled = o.optBoolean("desktopModeEnabled", d.desktopModeEnabled),
+                secondScreen = o.optBoolean("secondScreen", d.secondScreen),
                 trackballStepDp = o.optInt("trackballStepDp", 18).coerceIn(4, 48),
                 // "mouseKeyboard" is what older saves called the two together: both stay on for them
                 mouse = o.optBoolean("mouse", o.optBoolean("mouseKeyboard", false)),

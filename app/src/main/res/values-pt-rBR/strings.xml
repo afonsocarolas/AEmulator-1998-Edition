@@ -971,7 +971,16 @@
     <string name="otter">Lontra</string>
     <string name="otter_tap">Dizer oi</string>
     <string name="otters">Lontras</string>
+    <string name="browser">Navegador</string>
+    <string name="browser_close">Fechar o navegador</string>
+    <string name="browser_home">Início</string>
+    <string name="browser_address">Endereço</string>
+    <string name="browser_go">Ir</string>
     <string name="otters_hint">Toque no céu para colocar uma estrela.</string>
     <string name="as_icon_credit">Ícone por Chris</string>
     <string name="otters_about">Duas lontras dormindo na água, de patas dadas, sob as estrelas</string>
+    <string name="m_webplay">Jogar no navegador</string>
+    <string name="m_webplay_enable">Compartilhar a tela com um navegador</string>
+    <string name="m_webplay_open">Noutro aparelho na mesma rede Wi-Fi (um iPhone, um notebook), abra isto num navegador:</string>
+    <string name="m_webplay_hint">Quem tiver este link na sua rede Wi-Fi pode ver e usar este celular; compartilhe-o só com quem você confia. Muda sempre que você ligar.</string>
 </resources>

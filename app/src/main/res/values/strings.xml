@@ -110,6 +110,11 @@
     <string name="otter">Otter</string>
     <string name="otter_tap">Say hello</string>
     <string name="otters">Otters</string>
+    <string name="browser">Browser</string>
+    <string name="browser_close">Close the browser</string>
+    <string name="browser_home">Home</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_go">Go</string>
     <string name="otters_hint">Tap the sky to add a star.</string>
     <string name="otters_about">Two otters asleep on the water, holding paws under the stars</string>
     <string name="as_theme">Theme</string>
@@ -683,6 +688,10 @@
     <string name="sk_bar_hidden">This skin has its own keys, so the on-screen bar is hidden while it is shown.</string>
     <string name="m_vnc">Start VNC server</string>
     <string name="m_vnc_stop">Stop VNC server</string>
+    <string name="m_webplay" tools:ignore="MissingTranslation">Play in browser</string>
+    <string name="m_webplay_enable" tools:ignore="MissingTranslation">Share the screen with a browser</string>
+    <string name="m_webplay_open" tools:ignore="MissingTranslation">On another device on the same Wi-Fi (an iPhone, a laptop), open this in a web browser:</string>
+    <string name="m_webplay_hint" tools:ignore="MissingTranslation">Anyone with this link on your Wi-Fi can see and use this phone, so only share it with people you trust. It changes each time you turn it on.</string>
     <string name="m_vnc_started">VNC: %1$s, password %2$s</string>
     <string name="m_record">Record screen</string>
     <string name="m_record_stop">Stop recording</string>
@@ -783,6 +792,8 @@
     <string name="vs_sec_input">Input</string>
     <string name="vs_sec_debug">Debug</string>
     <string name="vs_expand" tools:ignore="MissingTranslation">Expand menu</string>
+    <string name="vs_second_screen" tools:ignore="MissingTranslation">Second screen</string>
+    <string name="vs_second_screen_sub" tools:ignore="MissingTranslation">Gives the phone a second screen, shown as a small window on top. Apps can open on it, like on a two-screen phone. Applies at the next boot.</string>
     <string name="vs_vr_headset" tools:ignore="MissingTranslation">VR headset</string>
     <string name="vs_vr_headset_sub" tools:ignore="MissingTranslation">Emulate a VR headset connected to the VM. Configures VR dock and headset sysfs switch state and system properties.</string>
     <string name="m_vr_headset" tools:ignore="MissingTranslation">VR headset manager</string>

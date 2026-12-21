@@ -319,6 +319,7 @@ fun Library(model: LibraryModel) {
     var startMenu by remember { mutableStateOf(false) }
     var calm by remember { mutableStateOf(false) }
     var otters by remember { mutableStateOf(false) }
+    var browser by remember { mutableStateOf(false) }
     Scaffold(
         modifier = if (retro) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = if (retro) Retro.Desktop else MaterialTheme.colorScheme.background,
@@ -348,6 +349,8 @@ fun Library(model: LibraryModel) {
                             onClick = { startMenu = false; calm = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.otters)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
                             onClick = { startMenu = false; otters = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.browser)) }, leadingIcon = { Icon(Icons.Rounded.Info, null) },
+                            onClick = { startMenu = false; browser = true })
                     }
                 },
                 middle = {
@@ -623,6 +626,7 @@ fun Library(model: LibraryModel) {
     if (help) HelpDialog(onDismiss = { help = false })
     if (calm) RetroCalm(onClose = { calm = false })
     if (otters) RetroOtters(onClose = { otters = false })
+    if (browser) RetroBrowser(onClose = { browser = false })
     // the note of an imported VM archive: shown once, when the import is done (it is cleared from the saved VM at that point)
     romNote?.let { note ->
         AlertDialog(
