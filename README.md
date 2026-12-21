@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.png" width="128" alt="AEmulator 1998 Edition icon"/>
+<img src="docs/assets/icon-1998.png" width="128" alt="AEmulator 1998 Edition icon"/>
 
 <sub>Icon by Chris</sub>
 

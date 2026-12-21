@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="../../docs/assets/logo.png" width="128" alt="AEmulator Plus logo"/>
+<img src="../../docs/assets/icon-1998.png" width="128" alt="AEmulator Plus logo"/>
 
 # AEmulator Plus
 
