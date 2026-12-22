@@ -4588,7 +4588,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                         }
                     }
                 }
-                if (!seen) try { Thread.sleep(300) } catch (_: InterruptedException) { return@Thread }
+                // 1998 Edition: every 2 s, not 0.3 s; scanning 4 MB that often slowed the boot
+                if (!seen) try { Thread.sleep(2000) } catch (_: InterruptedException) { return@Thread }
             }
             if (!seen && !stopping) log("fb0: no non-black pixel in the first 120 s (guest wrote nothing, or only black frames)")
         }, "fb0-watch").apply { isDaemon = true; start() }
@@ -4664,6 +4665,15 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 else "[ \"$(settings get global overlay_display_devices)\" = '$v' ] && settings delete global overlay_display_devices; true", 15_000)
             if (settings.secondScreen) log("second screen: on ($v)")
         }.onFailure { log("second screen: guest command failed: ${it.message}") }
+        // Added for 1998 Edition (2026-12-22): faster animations (0.5x); puts back 1x only where it set 0.5 itself
+        if (img.api >= 17 && !recoveryMode && !nativeUi) runCatching {
+            val keys = listOf("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
+            guestShell(keys.joinToString("; ") { k ->
+                if (settings.fastAnimations) "settings put global $k 0.5"
+                else "[ \"$(settings get global $k)\" = 0.5 ] && settings put global $k 1.0"
+            } + "; true", 15_000)
+            if (settings.fastAnimations) log("faster animations: on (0.5x)")
+        }.onFailure { log("faster animations: guest command failed: ${it.message}") }
         runCatching {
             ImageStore.update(ctx, img.id) { it.copy(lastBootMs = bootDoneAt - bootAt, bootCount = it.bootCount + 1) }
         }.onFailure { log("boot statistics: could not save: ${it.message}") }

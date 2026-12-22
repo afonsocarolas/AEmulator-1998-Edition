@@ -28,6 +28,8 @@ class Sensors(private val ctx: Context, private val root: File, private val log:
     @Volatile private var out: FileDescriptor? = null
     @Volatile private var running = false
     private val rec = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+    // 1998 Edition: 25 Hz instead of SENSOR_DELAY_GAME (50 Hz); halves the guest SensorService work, still smooth for tilt
+    private val ACCEL_PERIOD_US = 40_000
 
     fun start() {
         running = true
@@ -53,7 +55,7 @@ class Sensors(private val ctx: Context, private val root: File, private val log:
 
     @Volatile private var visible = false
 
-    /** The VM screen is visible: feed the accelerometer (about 50 Hz). Remembered until the channel is up. */
+    /** The VM screen is visible: feed the accelerometer (about 25 Hz). Remembered until the channel is up. */
     fun resume(on: Boolean) {
         visible = on
         apply()
@@ -62,7 +64,7 @@ class Sensors(private val ctx: Context, private val root: File, private val log:
     private fun apply() {
         val sm = ctx.getSystemService(SensorManager::class.java) ?: return
         sm.unregisterListener(this)
-        if (visible && running && out != null) sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        if (visible && running && out != null) sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(this, it, ACCEL_PERIOD_US) }
     }
 
     override fun onSensorChanged(e: SensorEvent) {

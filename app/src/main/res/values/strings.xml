@@ -109,6 +109,8 @@
     <string name="calm_hint">Take your time. Tap anywhere to close.</string>
     <string name="otter">Otter</string>
     <string name="otter_tap">Say hello</string>
+    <string name="mia">Mia</string>
+    <string name="mia_tap">Pet Mia</string>
     <string name="otters">Otters</string>
     <string name="browser">Browser</string>
     <string name="browser_close">Close the browser</string>
@@ -794,6 +796,8 @@
     <string name="vs_expand" tools:ignore="MissingTranslation">Expand menu</string>
     <string name="vs_second_screen" tools:ignore="MissingTranslation">Second screen</string>
     <string name="vs_second_screen_sub" tools:ignore="MissingTranslation">Gives the phone a second screen, shown as a small window on top. Apps can open on it, like on a two-screen phone. Applies at the next boot.</string>
+    <string name="vs_fast_anim" tools:ignore="MissingTranslation">Faster animations</string>
+    <string name="vs_fast_anim_sub" tools:ignore="MissingTranslation">Makes opening apps and menus twice as quick, so the phone feels snappier. Applies at the next boot.</string>
     <string name="vs_vr_headset" tools:ignore="MissingTranslation">VR headset</string>
     <string name="vs_vr_headset_sub" tools:ignore="MissingTranslation">Emulate a VR headset connected to the VM. Configures VR dock and headset sysfs switch state and system properties.</string>
     <string name="m_vr_headset" tools:ignore="MissingTranslation">VR headset manager</string>

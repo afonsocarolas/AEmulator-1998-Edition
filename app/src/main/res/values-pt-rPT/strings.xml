@@ -970,6 +970,8 @@
     <string name="calm_hint">Sem pressa. Toca em qualquer lado para fechar.</string>
     <string name="otter">Lontra</string>
     <string name="otter_tap">Dizer olá</string>
+    <string name="mia">Mia</string>
+    <string name="mia_tap">Fazer festinhas à Mia</string>
     <string name="otters">Lontras</string>
     <string name="browser">Navegador</string>
     <string name="browser_close">Fechar o navegador</string>

@@ -401,6 +401,7 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                 if (img.api in 9..25 && !img.sensorsOff(s) && s.motionSensors) GyroLockPicker(s.gyroLock) { s = s.copy(gyroLock = it) }
                 if (app.aemu.core.CameraSupport.supported(img.copy(settings = s).effective().engine, img.api, img.skin)) {
                 if (img.api >= 17) Toggle(stringResource(R.string.vs_second_screen), stringResource(R.string.vs_second_screen_sub), s.secondScreen) { s = s.copy(secondScreen = it) }
+                if (img.api >= 17) Toggle(stringResource(R.string.vs_fast_anim), stringResource(R.string.vs_fast_anim_sub), s.fastAnimations) { s = s.copy(fastAnimations = it) }
                 Toggle(stringResource(R.string.vs_vr_headset), stringResource(R.string.vs_vr_headset_sub), s.vrHeadset) { s = s.copy(vrHeadset = it) }
                 if (app.aemu.core.SamsungDex.isSupported(img)) {
                     Toggle(stringResource(R.string.vs_samsung_dex), stringResource(R.string.vs_samsung_dex_sub), s.dexEmulation) { s = s.copy(dexEmulation = it) }

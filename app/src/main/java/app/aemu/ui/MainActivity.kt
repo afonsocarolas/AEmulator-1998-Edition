@@ -400,6 +400,7 @@ fun Library(model: LibraryModel) {
             )
         },
     ) { pad ->
+        if (retro && isDecember) RetroSnow(Modifier.fillMaxSize().padding(pad))
         if (newHome) {
             val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
                 { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }

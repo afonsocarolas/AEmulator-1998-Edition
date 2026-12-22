@@ -86,12 +86,25 @@ private fun List<String>.inHeadset(lit: Boolean): List<String> = toMutableList()
     Headset.forEach { (i, head) -> out[i] = (if (lit) head else head.replace('L', 'K')) + out[i].substring(head.length) }
 }
 
+/** 2026-12-22: in December the otter wears a Santa hat (rows 0-2 of the head; a headset, if any, goes over the brim). */
+private val SantaHat = listOf(
+    0 to "...XXXXXXXXXHH",
+    1 to "..XXXXXXXXXXX.",
+    2 to "..HHHHHHHHHHHH",
+)
+
+private fun List<String>.inSantaHat(): List<String> = toMutableList().also { out ->
+    SantaHat.forEach { (i, head) -> out[i] = head + out[i].substring(head.length) }
+}
+
 /** True on a Meta Quest (Horizon OS calls itself "Oculus"). */
 private val onVrHeadset: Boolean =
     android.os.Build.MANUFACTURER.equals("Oculus", ignoreCase = true) || android.os.Build.MANUFACTURER.equals("Meta", ignoreCase = true)
 
 private fun colorOf(c: Char): Color? = when (c) {
     'G' -> Color(0xFFF4F4F4)   // headset
+    'X' -> Color(0xFFC8102E)   // Santa hat
+    'H' -> Color(0xFFF7F7F7)   // its white fur and pom-pom
     'S' -> Color(0xFF3A3A3A)   // headset strap
     'L' -> Retro.Desktop       // glowing lenses
     'D' -> Color(0xFF4A2E1A)   // outline
@@ -132,7 +145,7 @@ fun RetroOtter() {
             OtterPose.Blink, OtterPose.Asleep -> Blink
             OtterPose.Rock -> Rock
             OtterPose.AsleepZ -> AsleepZ
-        }.let { if (onVrHeadset) it.inHeadset(lit = pose == OtterPose.Awake || pose == OtterPose.Rock) else it }
+        }.let { if (isDecember) it.inSantaHat() else it }.let { if (onVrHeadset) it.inHeadset(lit = pose == OtterPose.Awake || pose == OtterPose.Rock) else it }
         // whole-pixel squares, so no gaps show between them
         val cell = floor(minOf(size.width / COLS, size.height / ROWS)).coerceAtLeast(1f)
         val left = floor((size.width - cell * COLS) / 2)
